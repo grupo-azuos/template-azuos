@@ -1,6 +1,6 @@
 # Regras de Infraestrutura (Grupo Azuos)
 
-Valem para todos os apps com `.komodo/komodo.toml`. A base é o `template`: mudou aqui, muda em
+Valem para todos os apps com `.komodo/komodo.toml`. A base é o `template-azuos`: mudou aqui, muda em
 todos. O `scripts/infra-contract.mjs` confere estas regras no hook do Claude (a cada edição) e no
 CI; violação não se contorna, corrige-se.
 

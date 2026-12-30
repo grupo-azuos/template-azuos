@@ -19,10 +19,10 @@ tags = ["context:apps", "env:homo", "server:homo"]
 server = "homo"
 git_provider = "github.com"
 git_account = "grupo-azuos"
-repo = "grupo-azuos/template"
+repo = "grupo-azuos/template-azuos"
 branch = "develop"
 webhook_enabled = false
-links = ["https://github.com/grupo-azuos/template/tree/develop"]
+links = ["https://github.com/grupo-azuos/template-azuos/tree/develop"]
 
 [[build]]
 name = "homo_template"
@@ -42,7 +42,7 @@ include_latest_tag = false
 include_version_tags = false
 include_commit_tag = true
 labels = """
-org.opencontainers.image.source=https://github.com/grupo-azuos/template
+org.opencontainers.image.source=https://github.com/grupo-azuos/template-azuos
 azuos.app=template
 azuos.environment=homo
 azuos.version=1.1.0
@@ -135,10 +135,10 @@ tags = ["context:apps", "env:prod", "server:core"]
 server = "core"
 git_provider = "github.com"
 git_account = "grupo-azuos"
-repo = "grupo-azuos/template"
+repo = "grupo-azuos/template-azuos"
 branch = "main"
 webhook_enabled = false
-links = ["https://github.com/grupo-azuos/template/tree/main"]
+links = ["https://github.com/grupo-azuos/template-azuos/tree/main"]
 
 [[build]]
 name = "prod_template"
@@ -158,7 +158,7 @@ include_latest_tag = false
 include_version_tags = false
 include_commit_tag = true
 labels = """
-org.opencontainers.image.source=https://github.com/grupo-azuos/template
+org.opencontainers.image.source=https://github.com/grupo-azuos/template-azuos
 azuos.app=template
 azuos.environment=prod
 azuos.version=1.1.0
