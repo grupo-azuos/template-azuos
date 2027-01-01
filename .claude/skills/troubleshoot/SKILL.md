@@ -85,6 +85,12 @@ O Tower lê a configuração de Git-Flow do `.git/config` (feita no `npm install
 para "inicializar o Git-Flow", rode `cd template && npm run prepare` e reabra o repositório no
 Tower. As branches devem ser `main` e `develop`, com prefixo `feature/`.
 
+## "a branch ... não foi criada pelo git-flow-next"
+
+A branch nasceu por `git switch -c`, `git checkout -b` ou por um botão de outro programa. Crie com
+`git flow feature start <nome>` (skill `git-flow`, Fase 1). `git: 'flow' is not a git command`:
+instale o git-flow-next (https://git-flow.sh) e rode `cd template && npm run prepare`.
+
 ## Storybook não abre
 
 `npm run storybook` (em `template/`) e http://localhost:6006. Erro de story específica → a story

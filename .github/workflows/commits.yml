@@ -20,6 +20,11 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: sh template/.husky/commit-title.sh title "$TITLE"
+      - name: Conferir o nome da branch do PR
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: sh template/.husky/branch-flow.sh name "$BRANCH"
       - name: Conferir os commits novos do PR
         if: github.event_name == 'pull_request'
         env:
