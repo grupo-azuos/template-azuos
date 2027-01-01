@@ -482,6 +482,8 @@ clone (`scripts/git/setup-git.mjs`). Instalou o git-flow-next depois? Rode `npm 
 | `develop` | Todo mundo, **só por merge `--no-ff`** de feature aprovada | `main` | — |
 | `feature/<nome>` | Todo mundo — é onde o trabalho acontece | `develop` | `develop` |
 | `bugfix/<nome>` | Todo mundo — algo que funcionava e quebrou | `develop` | `develop` |
+| `release/<versão>` | **Só quem administra o projeto** | `develop` | `main` e `develop` |
+| `hotfix/<versão>` | **Só quem administra o projeto** — correção urgente | `main` | `main` e `develop` |
 
 Nome de branch em **inglês**, kebab-case, sem o tipo repetido dentro: `feature/task-due-date`.
 

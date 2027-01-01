@@ -1,19 +1,19 @@
 #!/bin/sh
-# Branch de trabalho só nasce pelo git-flow-next (`git flow feature start <nome>` ou `git flow bugfix start <nome>`).
+# Branch só nasce pelo git-flow-next: `git flow feature|bugfix|release|hotfix start <nome>`.
 # Branch criada pelo git puro, ou com nome fora do padrão, não existe, não entra na develop nem na main e não sobe para o GitHub.
-# O mesmo arquivo vive em plataforma-azuos, gitops-azuos e server-azuos.
+# O mesmo arquivo vive em plataforma, gitops, server, framework, auditor e template.
 #   branch-flow.sh create <ref> <sha>   branch nova (reference-transaction)
 #   branch-flow.sh update <ref> <sha>   develop ou main mudando de commit (reference-transaction)
 #   branch-flow.sh commit <ref> <sha>   branch de trabalho recebendo commit (reference-transaction)
 #   branch-flow.sh push                 linhas do pre-push na entrada
 #   branch-flow.sh name <nome>          só o nome (CI do PR)
 set -eu
-VALID='^(feature|bugfix|agent)/[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$'
+VALID='^(feature|bugfix|release|hotfix|agent)/[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$'
 
 refuse() {
   {
     echo "Recusado: $1"
-    echo '  criar:    git flow feature start <nome>   ou   git flow bugfix start <nome>'
+    echo '  criar:    git flow feature start <nome>   (ou bugfix, release, hotfix)'
     echo '  nome:     minúsculas, números, ponto e hífen; barra separa pastas (feature/platform/argo-visual)'
     echo '  integrar: git flow feature finish <nome> --no-ff -M "[tipo](escopo): Integra ..."'
   } >&2
@@ -26,7 +26,24 @@ valid_name() { printf '%s\n' "$1" | grep -Eq "$VALID"; }
 registered() { [ -n "$(git config --get "gitflow.branch.$1.base" || true)" ]; }
 is_zero() { [ -z "$(printf '%s' "$1" | tr -d 0)" ]; }
 
+# Git Bash: o `ps` não tem `-o` e o git-flow.exe não aparece nele. Sobe até o processo que o Windows abriu e segue os pais dele.
+from_git_flow_windows() {
+  pid=$$
+  while parent=$(cat "/proc/$pid/ppid" 2>/dev/null) && [ "$parent" -gt 1 ]; do pid=$parent; done
+  # shellcheck disable=SC2016
+  HOOK_PID=$(cat "/proc/$pid/winpid") powershell.exe -NoProfile -NonInteractive -Command '
+    $all = @{}
+    Get-CimInstance Win32_Process | ForEach-Object { $all[[int]$_.ProcessId] = $_ }
+    $next = [int]$env:HOOK_PID
+    for ($i = 0; $i -lt 64 -and $all.ContainsKey($next); $i++) {
+      if ($all[$next].Name -eq "git-flow.exe") { exit 0 }
+      $next = [int]$all[$next].ParentProcessId
+    }
+    exit 1' </dev/null >/dev/null 2>&1
+}
+
 from_git_flow() {
+  if [ -r "/proc/$$/winpid" ]; then from_git_flow_windows; return; fi
   pid=$PPID
   while [ "$pid" -gt 1 ]; do
     line=$(ps -o ppid=,comm= -p "$pid") || return 1

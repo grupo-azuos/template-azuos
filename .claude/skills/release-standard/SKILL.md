@@ -68,9 +68,20 @@ Depois, diga à pessoa: a versão, o que entrou, e que o Komodo está publicando
 
 ## Hotfix
 
-Correção urgente: `git flow bugfix start <nome>`, corrige, confere, `git flow bugfix finish <nome>`
-na develop (skill `git-flow`) e depois `npm run release -- X.Y.(Z+1) --notes "…"`. Não existe branch
-`hotfix/`: a trava só aceita `feature/` e `bugfix/`. O que já está na develop vai junto na versão.
+Correção urgente, que entra na main sem levar o que está na develop:
+
+```bash
+git flow hotfix start X.Y.Z        # sai da main
+git flow hotfix finish X.Y.Z --no-ff -M "[merge](<escopo>): <o que foi corrigido>" \
+  --update-message "[merge](release): Traz a main para a develop"
+git push origin main develop
+```
+
+O `finish` junta na main e na develop. Ele não cria tag: a versão e a tag continuam nascendo só pelo
+`npm run release -- X.Y.Z --notes "…"`, que leva para a main tudo o que já está na develop.
+
+`git flow release start X.Y.Z` (sai da develop) serve para acertar uma versão antes de lançar e
+termina do mesmo jeito.
 
 ## O que a trava recusa (e não se contorna)
 

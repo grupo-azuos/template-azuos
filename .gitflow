@@ -34,3 +34,23 @@
 	autoUpdate = false
 	tag = false
 	worktree = false
+[gitflow "branch.release"]
+	type = topic
+	parent = main
+	startPoint = develop
+	upstreamStrategy = merge
+	downstreamStrategy = merge
+	prefix = release/
+	autoUpdate = false
+	tag = false
+	worktree = false
+[gitflow "branch.hotfix"]
+	type = topic
+	parent = main
+	startPoint = main
+	upstreamStrategy = merge
+	downstreamStrategy = merge
+	prefix = hotfix/
+	autoUpdate = false
+	tag = false
+	worktree = false
