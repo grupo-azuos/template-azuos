@@ -9,7 +9,7 @@
 ## Definition of Done (CONTRIBUTING §14)
 
 - [ ] Commits no formato `[tipo](local): Mensagem`
-- [ ] Branch saiu de `develop` (ou de `main`, se for `hotfix/`)
+- [ ] Branch `feature/` ou `bugfix/` criada pelo `git flow`, a partir da `develop`
 - [ ] `npm run lint`, `npm run typecheck`, `npm run check:design` e `npm test` verdes
 - [ ] Caminho feliz **e** caminho triste testados
 - [ ] Story e teste ao lado de todo `azuos-*` novo ou alterado

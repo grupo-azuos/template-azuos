@@ -16,12 +16,15 @@ Rode e interprete para a pessoa:
 node -v
 npm -v
 git --version
+git flow version
 ```
 
 - **Node precisa ser 24.x.** Se for 25, 23, 22 ou menor: explique que o projeto exige o Node 24
   LTS e peça para instalar (https://nodejs.org → versão LTS 24, ou `mise install` se ela usa
   mise). Um aviso `EBADENGINE` no install é sintoma disso. Não siga com outra versão sem avisar.
 - Sem Git: peça para instalar antes (https://git-scm.com).
+- Sem `git-flow-next` na última linha: peça para instalar antes (https://git-flow.sh). Sem ele não
+  dá para criar branch. Se instalar só depois do `npm install`, rode `npm run prepare`.
 
 ## 2. Instalar
 
@@ -33,8 +36,8 @@ npm install
 Demora alguns minutos na primeira vez. Avise antes. Avisos `deprecated` são normais; erro de
 `better-sqlite3` → skill `troubleshoot`.
 
-O `npm install` também prepara o git desta máquina: liga as travas de branch e configura o
-Git-Flow do **Tower** (main, develop, `feature/`…). Se o repositório não tem git (`git status`
+O `npm install` também prepara o git desta máquina: liga as travas de branch e copia a
+configuração do git-flow-next (`.gitflow`). Se o repositório não tem git (`git status`
 falha na raiz — projeto baixado em .zip), avise a pessoa: o fluxo de trabalho depende de clonar
 pelo GitHub ou pelo Tower. Não crie a `main` por conta própria.
 
@@ -81,7 +84,7 @@ Sugira, nesta ordem:
 1. `rename-project` — colocar o nome do MVP no título das telas.
 2. Descrever a primeira mudança — você cria a branch de feature sozinho (`git-flow`) e ela
    aprova no fim, quando estiver funcionando.
-3. Se ela usa o Tower: ele já mostra o Git-Flow configurado, e as branches que você criar
+3. Se ela usa o Tower: ele mostra o histórico, e as branches que você criar
    aparecem lá.
 
 ## Identificação obrigatória

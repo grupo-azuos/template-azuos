@@ -1,5 +1,5 @@
 import { type Task } from '@template/shared/schemas/task.schema';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -41,7 +41,11 @@ function renderView(
     onToggleDone: vi.fn(),
     onAskDelete: vi.fn(),
     onSearchChange: vi.fn(),
-    onStatusChange: vi.fn(),
+    onFeaturedChange: vi.fn(),
+    onPanelFilterChange: vi.fn(),
+    onClearPanel: vi.fn(),
+    onCardToggle: vi.fn(),
+    onIndicatorToggle: vi.fn(),
     onClearFilters: vi.fn(),
     onRetry: vi.fn(),
     onPageChange: vi.fn(),
@@ -56,14 +60,25 @@ function renderView(
         visibleTasks: tasks,
         paging: paging('card', tasks.length),
         total: 1,
-        progress: { percentage: 0, done: 0, total: 1 },
-        filter: { search: '', status: '' },
+        view: {
+          search: '',
+          featuredValue: '',
+          panelValues: { updatedBy: '', createdIn: '', updatedIn: '' },
+          panelActiveCount: 0,
+          cardKey: null,
+          cardCounts: { todo: 0, doing: 1, done: 0, stale: 0 },
+          indicatorKeys: [],
+          indicatorCounts: { new: 0, 'no-description': 0, 'never-edited': 1, 'edited-by-other': 0 },
+        },
+        authors: ['ana@empresa.com.br'],
+        editors: [],
         ...overrides.data,
       }}
       state={{
         isLoading: false,
         isEmpty: false,
         isFilteredOut: false,
+        hasFilter: false,
         error: null,
         ...overrides.state,
       }}
@@ -78,9 +93,36 @@ describe('AzuosTaskListView', () => {
   // feliz
   it('lists the tasks with their status label in Portuguese', () => {
     renderView();
+    const list = screen.getByRole('region', { name: 'Lista de tarefas' });
 
-    expect(screen.getByText('Ligar para o cliente')).toBeInTheDocument();
-    expect(screen.getByText('Em andamento')).toBeInTheDocument();
+    expect(within(list).getByText('Ligar para o cliente')).toBeInTheDocument();
+    expect(within(list).getByText('Em andamento')).toBeInTheDocument();
+  });
+
+  // feliz
+  /* O molde da tela de dados: os quatro cards, os indicadores, a busca e o filtro em destaque. */
+  it('shows the four main cards, the indicators, the search and the featured filter', () => {
+    renderView();
+
+    for (const name of ['A fazer 0', 'Em andamento 1', 'Concluídas 0', 'Paradas há 30 dias 0'])
+      expect(screen.getByRole('button', { name: `${name}: filtrar a lista` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Nunca alteradas 1: filtrar a lista' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Buscar' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Criada por' })).toBeInTheDocument();
+  });
+
+  // feliz
+  it('filters by a card, an indicator and the author', async () => {
+    const actions = renderView();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Concluídas 0: filtrar a lista' }));
+    await userEvent.click(screen.getByRole('button', { name: /Sem descrição/ }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'Criada por' }));
+    await userEvent.click(screen.getByRole('option', { name: /ana@empresa.com.br/ }));
+
+    expect(actions.onCardToggle).toHaveBeenCalledWith('done');
+    expect(actions.onIndicatorToggle).toHaveBeenCalledWith('no-description');
+    expect(actions.onFeaturedChange).toHaveBeenCalledWith('ana@empresa.com.br');
   });
 
   it('opens the form to create', async () => {
@@ -176,17 +218,38 @@ describe('AzuosTaskListView', () => {
     expect(
       screen.getByRole('button', { name: `Ações da tarefa ${longTitle}` }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Em andamento')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Lista de tarefas' })).getByText('Em andamento'),
+    ).toBeInTheDocument();
   });
 
   // feliz
-  it('reports the chosen situation filter', async () => {
+  /* A grade padrão: todos os cards da mesma altura, o título com as duas linhas reservadas. */
+  it('lays the cards in the standard grid, every card with the same reserved title lines', () => {
+    renderView({ data: { tasks: [task, { ...task, id: 2, title: 'Curta' }] } });
+
+    expect(screen.getAllByRole('listitem')[0]?.parentElement).toHaveClass('card-grid');
+    const list = screen.getByRole('region', { name: 'Lista de tarefas' });
+    for (const title of within(list).getAllByRole('heading', { level: 3 }))
+      expect(title).toHaveClass('min-h-[2lh]');
+  });
+
+  // triste
+  it('keeps the loading skeleton in the same grid, so the screen does not jump', () => {
+    renderView({ state: { isLoading: true } });
+
+    expect(screen.getByLabelText('Carregando tarefas')).toHaveClass('card-grid');
+  });
+
+  // feliz
+  it('reports a filter chosen in "Todos os filtros"', async () => {
     const actions = renderView();
 
-    await userEvent.click(screen.getByRole('combobox', { name: 'Situação' }));
-    await userEvent.click(screen.getByRole('option', { name: 'Concluída' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'Criada em' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Últimos 7 dias' }));
 
-    expect(actions.onStatusChange).toHaveBeenCalledWith('done');
+    expect(actions.onPanelFilterChange).toHaveBeenCalledWith('createdIn', '7d');
   });
 
   // triste
@@ -221,6 +284,18 @@ describe('AzuosTaskListView', () => {
     expect(actions.onToggleDone).toHaveBeenCalledWith(task);
     expect(actions.onAskDelete).toHaveBeenCalledWith(task);
     expect(actions.onEdit).not.toHaveBeenCalled();
+  });
+
+  // feliz
+  /* A linha INTEIRA abre: clicar na situação ou no autor também, não só no título. */
+  it('opens the task from any cell of the row, not only the title', async () => {
+    const actions = renderView({ data: { paging: paging('table') } });
+
+    await userEvent.click(
+      within(screen.getByRole('table')).getByText('Em andamento'),
+    );
+
+    expect(actions.onEdit).toHaveBeenCalledWith(task);
   });
 
   // feliz

@@ -472,9 +472,9 @@ git config commit.template .gitmessage
 
 ## 12. Branches — Gitflow
 
-O fluxo é o **Git-Flow do Tower**, instalado em todas as máquinas. O `npm install` configura o
-Git-Flow sozinho (`scripts/git/setup-git.mjs`): `main`, `develop`, prefixos `feature/`,
-`bugfix/`, `release/`, `hotfix/` e tag com `prod/v`. O Tower abre o repositório já inicializado.
+Toda branch nasce pelo [git-flow-next](https://git-flow.sh): `git flow feature start <nome>` ou
+`git flow bugfix start <nome>`. O `npm install` liga as travas e copia o `.gitflow` da raiz para o
+clone (`scripts/git/setup-git.mjs`). Instalou o git-flow-next depois? Rode `npm run prepare`.
 
 | Branch | Quem mexe | Sai de | Volta para |
 |---|---|---|---|
@@ -482,7 +482,8 @@ Git-Flow sozinho (`scripts/git/setup-git.mjs`): `main`, `develop`, prefixos `fea
 | `develop` | Todo mundo, **só por merge `--no-ff`** de feature aprovada | `main` | — |
 | `feature/<nome>` | Todo mundo — é onde o trabalho acontece | `develop` | `develop` |
 | `bugfix/<nome>` | Todo mundo — algo que funcionava e quebrou | `develop` | `develop` |
-| `release/<versão>`, `hotfix/<versão>` | **Só quem administra o projeto** | — | `main` e `develop` |
+| `release/<versão>` | **Só quem administra o projeto** | `develop` | `main` e `develop` |
+| `hotfix/<versão>` | **Só quem administra o projeto** — correção urgente | `main` | `main` e `develop` |
 
 Nome de branch em **inglês**, kebab-case, sem o tipo repetido dentro: `feature/task-due-date`.
 
@@ -496,7 +497,7 @@ Nome de branch em **inglês**, kebab-case, sem o tipo repetido dentro: `feature/
    **aqui**, na branch, nunca na develop.
 4. **Verificação** (§14) e o sistema rodando.
 5. **A pessoa que pediu confere e dá o OK** de que está funcionando. Sem OK, não há merge.
-6. **`git merge --no-ff -m "[merge](<escopo>): <o que passou a existir>"`** da branch na
+6. **`git flow feature finish <nome> --no-ff -M "[merge](<escopo>): <o que passou a existir>"`** da branch na
    `develop`, envio da develop, e a branch é apagada.
 
 O `--no-ff` é obrigatório: o histórico precisa mostrar que existiu uma feature, e é assim que
@@ -509,9 +510,10 @@ valem no terminal, no Claude e no Tower:
 
 | Hook | Recusa |
 |---|---|
+| `reference-transaction` | branch criada pelo git puro ou com nome fora do padrão; commit nela; merge dela na `develop` ou na `main`. Vale até para quem administra, e o `--no-verify` não pula (`.husky/branch-flow.sh`) |
 | `pre-commit` | commit na `main`; commit direto na `develop` (concluir um merge é permitido) |
 | `pre-merge-commit` | merge na `main` |
-| `pre-push` | envio para a `main`; tag fora de `prod/vX.Y.Z`, tag leve, tag com versão diferente dos arquivos ou fora da main (`scripts/git/release-guard.sh`, vale até para quem administra) |
+| `pre-push` | envio para a `main`; branch que não veio do git-flow-next; tag fora de `prod/vX.Y.Z`, tag leve, tag com versão diferente dos arquivos ou fora da main (`scripts/git/release-guard.sh`, vale até para quem administra) |
 
 A mensagem de recusa diz, em português, o que fazer — e que nada foi perdido.
 
@@ -587,7 +589,7 @@ desligam a verificação do projeto inteiro e escondem o próximo conflito.
 O PR só entra com tudo marcado (a skill `verify` roda as partes automáticas):
 
 - [ ] Commits no formato `[tipo](local): Mensagem`
-- [ ] Branch `feature/` ou `bugfix/` saiu de `develop`, e a `develop` foi trazida para ela no fim
+- [ ] Branch `feature/` ou `bugfix/` criada pelo `git flow`, e a `develop` foi trazida para ela no fim
 - [ ] A pessoa que pediu conferiu e deu o OK de que está funcionando
 - [ ] Merge na `develop` com `--no-ff` (nunca na `main`)
 - [ ] `npm run lint`, `npm run typecheck` e `npm test` verdes

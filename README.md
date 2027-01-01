@@ -25,7 +25,8 @@ servir mais, peça ao Claude: _"remove o exemplo de tarefas"_.
 | **Git**                               | qualquer recente    | Guarda o histórico das mudanças                     |
 | **VS Code**                           | qualquer recente    | Onde você trabalha                                  |
 | **Claude Code** (extensão do VS Code) | —                   | Quem constrói com você                              |
-| **Tower**                             | qualquer recente    | Ver o histórico e as branches (Git-Flow) — opcional |
+| **[git-flow-next](https://git-flow.sh)** | 2.1 ou mais nova | Cria e junta as branches (obrigatório)              |
+| **Tower**                             | qualquer recente    | Ver o histórico e as branches — opcional            |
 | **Python**                            | 3.12                | Usado por algumas ferramentas do Claude             |
 
 Não precisa instalar banco de dados: o **SQLite** é um arquivo, e vem junto.
@@ -35,6 +36,7 @@ Para conferir, abra o terminal do VS Code (`Ctrl+'`) e rode:
 ```bash
 node -v    # precisa começar com v24
 git --version
+git flow version   # precisa dizer git-flow-next
 ```
 
 ---
@@ -262,8 +264,18 @@ estão na [seção 13 do CONTRIBUTING](CONTRIBUTING.md#13-versões--só-o-que-ai
 
 ## Fluxo de trabalho
 
-O fluxo é o **Git-Flow do Tower**. O `npm install` já configura o Git-Flow no repositório, e o
-Tower abre com tudo inicializado.
+Toda branch nasce pelo [git-flow-next](https://git-flow.sh), como `feature/`, `bugfix/`, `release/` ou `hotfix/`:
+
+```bash
+cd template && npm install                                                 # uma vez por clone: liga as travas
+git flow feature start <nome>                                              # ou: git flow bugfix start <nome>
+git flow feature finish <nome> --no-ff -M "[merge](escopo): O que passou a existir"   # junta na develop
+git flow hotfix start <versão>                                              # correção urgente: sai da main (release sai da develop)
+git flow hotfix finish <versão> --no-ff -M "[tipo](escopo): Integra ..." --update-message "[merge](escopo): Traz a main para a develop"
+```
+
+O git recusa, mesmo com `--no-verify`, branch criada de outro jeito ou com outro nome: ela não
+recebe commit, não entra na `develop` nem na `main` e não sobe para o GitHub, então não há PR.
 
 **Como é na prática — você não precisa fazer nada disso à mão:**
 
@@ -311,7 +323,7 @@ pode desligar hooks): **Settings → Branches → Add branch ruleset** para `mai
 _Restrict updates_ e _Require a pull request before merging_, liberando só você. Marque também
 o repositório como **Template repository** (Settings → General).
 
-Versões: a partir da `develop`, pelo Git-Flow do Tower (_Start Release_ / _Finish Release_),
-com tag `v<versão>`.
+Versões: a partir da `develop`, com `npm run release` (skill `release-standard`), que cria a tag
+`prod/v<versão>`.
 
 Consulte o [índice da documentação](docs/index.md) para os guias do projeto, métricas e privacidade.

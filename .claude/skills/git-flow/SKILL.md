@@ -8,9 +8,10 @@ description: A REGRA DE TRABALHO COM GIT, obrigatória em toda mudança de códi
 Esta skill é **regra**, não sugestão. Ela vale para toda mudança de código, pequena ou grande.
 A pessoa é leiga: **você conduz o git inteiro**, e fala com ela sobre o sistema, não sobre git.
 
-Tudo é compatível com o Git-Flow do **Tower**, que está instalado nas máquinas: mesmos nomes
-de branch, mesmos merges. Se a pessoa usar o Tower em algum momento, o que ela vê lá bate com o
-que você fez.
+Toda branch nasce pelo [git-flow-next](https://git-flow.sh), como `feature/` ou `bugfix/` (`release/` e
+`hotfix/` são de quem administra). O git
+recusa, mesmo com `--no-verify`, branch criada por `git switch -c`, `git checkout -b` ou
+`git branch`, e também o commit, o merge e o envio dela.
 
 ## As três regras que nunca quebram
 
@@ -19,7 +20,7 @@ que você fez.
    Release e hotfix também são dessa pessoa: se pedirem, explique que é com quem administra
    (skill `release-standard`, `npm run release`).
 2. **Na `develop`, nada de commit direto.** Ela só recebe feature pronta, por
-   `git merge --no-ff`.
+   `git flow feature finish --no-ff`.
 3. **Sem o OK explícito da pessoa, não há merge na develop.** "OK", "funcionou", "pode juntar",
    "sim" valem. Silêncio, "acho que sim", "depois vejo" ou mudar de assunto **não** valem.
 
@@ -27,13 +28,15 @@ que você fez.
 
 ```bash
 git rev-parse --is-inside-work-tree
-git config --local --get gitflow.branch.develop
+git flow version
+git config --local --get gitflow.initialized
 git branch --list develop
 git remote
 ```
 
-- Sem `gitflow.branch.develop`: rode `cd template && npm run prepare` (configura o Git-Flow do
-  Tower e o template de commit).
+- `git flow version` precisa dizer `git-flow-next`. Se não disser, instale (https://git-flow.sh).
+- Sem `gitflow.initialized`: rode `cd template && npm run prepare` (liga as travas, copia o
+  `.gitflow` e configura o template de commit).
 - Sem branch `develop` local:
   - se existe `origin/develop`: `git switch develop` (cria rastreando o remoto);
   - se não existe em lugar nenhum: `git switch -c develop main`, e com OK da pessoa
@@ -57,8 +60,7 @@ git branch --show-current
 
 ### Está na `develop` (ou na `main`)?
 
-1. Se houver alterações não salvas, elas vão junto para a branch nova — `git switch -c` leva
-   tudo. Não descarte nada.
+1. Se houver alterações não salvas, elas vão junto para a branch nova. Não descarte nada.
 2. Atualize a develop local com o remoto, se houver remoto:
    ```bash
    git pull --ff-only                 # se você está NA develop
@@ -68,13 +70,11 @@ git branch --show-current
    pessoa; não force.
 3. Crie a branch **sempre a partir da develop**:
    ```bash
-   git switch -c feature/<nome> develop   # funcionalidade nova ou mudança
-   git switch -c bugfix/<nome> develop    # algo que estava funcionando e quebrou
+   git flow feature start <nome>   # funcionalidade nova ou mudança
+   git flow bugfix start <nome>    # algo que estava funcionando e quebrou
    ```
-   Se o git recusar a troca por causa das alterações não salvas, commite-as primeiro numa
-   branch temporária a partir de onde estão (`git switch -c feature/<nome>`) e traga a develop
-   para ela (`git merge develop -m "[merge](<escopo>): Traz a develop para a branch"`) — nunca
-   descarte.
+   As alterações não salvas vão junto. Se o git recusar a troca por causa delas, **pare** e
+   explique para a pessoa: nunca descarte.
    `<nome>` em **inglês**, kebab-case, curto, do resultado: `customer-list`,
    `task-due-date`, `fix-empty-title-error` → `bugfix/empty-title-error`.
 4. Diga à pessoa, sem jargão: *"Criei um espaço de trabalho separado para isso
@@ -145,30 +145,25 @@ Skill `verify` inteira. Vermelho → corrija na branch, commite, repita.
 ```bash
 git switch develop
 git pull --ff-only                         # se houver remoto
-git merge --no-ff feature/<nome> -m "[merge](<escopo>): <o que passou a existir>"
+git flow feature finish <nome> --no-ff -M "[merge](<escopo>): <o que passou a existir>"   # ou: git flow bugfix finish
 ```
 
-- **Todo merge leva `-m` no formato `[merge](<escopo>): Mensagem`.** O texto automático do git
+- **Todo merge leva mensagem no formato `[merge](<escopo>): Mensagem`.** O texto automático do git
   ("Merge branch 'x' into develop") é recusado pelo hook de propósito: o fechamento da feature
   é a linha que alguém vai ler daqui a seis meses, e ela tem que dizer o que passou a existir
   no sistema. Escopo é o mesmo do commit (`backend`, `web`, `db`, `deps`…).
-- O Claude Code vai pedir confirmação para o `git merge --no-ff`: é a segunda trava, de
-  propósito. Diga à pessoa: *"Vai aparecer um pedido de confirmação — é o merge que você
-  aprovou."*
 - **Conflito aqui** (alguém juntou algo entre o 3.2 e agora): **não resolva na develop.**
   ```bash
-  git merge --abort
+  git flow feature finish <nome> --abort
   git switch feature/<nome>
   ```
   e volte ao 3.2. Explique: *"Alguém juntou uma mudança agora há pouco; vou trazer para a sua
   branch e te mostrar de novo."* Se o que chegou mexe no que ela testou, peça o OK de novo.
 
-Enviar e limpar:
+Enviar (o `finish` já apagou a branch, aqui e no GitHub):
 
 ```bash
 git push origin develop                    # pede confirmação — é publicar
-git branch -d feature/<nome>
-git push origin --delete feature/<nome>    # só se a branch tinha sido enviada
 ```
 
 Sem remoto configurado: pare no merge e diga que está salvo só nesta máquina.

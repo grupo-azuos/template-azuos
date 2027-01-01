@@ -5,7 +5,7 @@ um só, o **padrão Apple**: superfícies limpas, sem borda, cantos grandes, som
 pílula, fonte do sistema, e a cor de cada assunto num ícone cheio. Ele não muda de tema por tela
 nem por pessoa — só entre claro e escuro.
 
-A fonte da verdade visual é o `lib/theme/tokens.css` do `template`; a vitrine é o app **brand**
+A fonte da verdade visual é o `lib/theme/tokens.css` do `template-azuos`; a vitrine é o app **brand**
 (Marca), com o link do Storybook do template. O `check:design` confere o que dá para conferir no
 código (hook do Claude e CI); o resto está aqui e no Storybook.
 
@@ -16,7 +16,7 @@ código (hook do Claude e CI); o resto está aqui e no Storybook.
   `brand/no-pure-black-white`, sem exceção).
 - Branco e preto puros só existem como **valor de token** dentro do `tokens.css` (o card claro do
   padrão Apple é branco). A tela usa o nome: `bg-card`, `text-foreground`, `text-on-hue`.
-- Cor nova entra primeiro no `tokens.css` do `template`, depois nos sistemas.
+- Cor nova entra primeiro no `tokens.css` do `template-azuos`, depois nos sistemas.
 
 ## 2. Forma
 
@@ -123,6 +123,12 @@ código (hook do Claude e CI); o resto está aqui e no Storybook.
 
 ## 8. Listas e tabelas
 
+- **Toda tela que lista registros é a TELA DE DADOS** (`<AzuosDataView>`, skill `ui-standards`,
+  "Tela de dados"): cards principais que filtram → outros indicadores (`<AzuosIndicatorChips>`) →
+  barra com busca avançada, um filtro em destaque e o botão "Filtros" (painel "Todos os filtros",
+  `<AzuosFilterPanel>`) → Lista/Cards. Não se monta tela de lista de outro jeito.
+- **Cards por padrão**: a lista abre em cards; quem prefere a tabela liga no
+  `<AzuosTableViewToggle>`, e a escolha vale para o sistema inteiro.
 - Grade de cards (`card-grid`): sempre paginada com `<AzuosPaginationBar>`.
 - Tabela (`<AzuosTable>`): rola sem fim, virtualizada, com esqueletos da altura real da linha.
   Cabeçalho em frase, cinza, sem faixa de fundo.
@@ -156,11 +162,15 @@ código (hook do Claude e CI); o resto está aqui e no Storybook.
 - Toda tela segue um molde, nesta ordem: cabeçalho (título + ação principal) → resumo (cards de
   número) → barra de ferramentas (busca → filtros → ordenar → modo de ver) → conteúdo →
   paginação.
+- Na tela de dados o molde é fixo: cabeçalho → cards principais (normalmente 4) → outros
+  indicadores → barra de filtros (busca avançada + filtro em destaque + "Filtros") → barra da lista
+  (Lista/Cards e contagem) → cards paginados ou lista com rolagem infinita. O molde é a tela de
+  Tarefas; o passo a passo para montar uma nova está na skill `ui-standards`.
 - Espaço entre blocos `gap-6`; dentro de card `p-4`/`p-5`; grade de cards `gap-3`/`gap-4`.
 
 ## 12. Componentes, testes e documentação
 
-- Componente canônico novo e dependência visual nova só no repositório `template`; os sistemas
+- Componente canônico novo e dependência visual nova só no repositório `template-azuos`; os sistemas
   consomem. Todo componente `azuos-*` tem `.stories.tsx` e página de documentação no Storybook
   (texto: para que serve, quando usar, quando não usar, variações).
 - Cobertura mínima de 90% (linhas, funções, branches, statements) no que mudar.
