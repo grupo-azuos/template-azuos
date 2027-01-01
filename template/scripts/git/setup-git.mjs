@@ -1,33 +1,22 @@
 /**
  * Prepara o git desta máquina para o fluxo do projeto. Roda sozinho no `npm install`.
  *
- * 1. O Git-Flow do Tower lê as chaves `gitflow.*` do `.git/config`. Gravá-las aqui faz o
- *    Tower já abrir com o Git-Flow inicializado, com os mesmos nomes de branch que o Claude
- *    e a trava de branch (`branch-guard.sh`) usam — sem ninguém precisar clicar em
- *    "Initialize" e escolher prefixo à mão, que é onde uma máquina acaba com `master` e outra
- *    com `main`.
+ * 1. Copia a configuração do git-flow-next (`.gitflow`, na raiz) para o `.git/config`. É por ele
+ *    que toda branch nasce. O comando também apaga as chaves `gitflow.*` do Git-Flow antigo.
  * 2. O template de mensagem de commit (`.gitmessage`) aparece no editor.
- * 3. Instala o hook `reference-transaction`, que o husky não conhece. Ele recusa título de
- *    commit ou merge fora do padrão mesmo com `--no-verify`.
+ * 3. Instala o hook `reference-transaction`, que o husky não conhece. Ele recusa, mesmo com
+ *    `--no-verify`, branch que não veio do git-flow-next e título de commit ou merge fora do
+ *    padrão.
  *
- * Só grava o que ainda não existe: quem já configurou diferente na própria máquina não é
- * sobrescrito. Sem git (projeto baixado em .zip), não faz nada.
+ * O template de mensagem só é gravado se ainda não houver um. Sem git (projeto baixado em .zip),
+ * não faz nada. Sem o git-flow-next, as travas ficam ligadas e o aviso diz o que instalar.
  */
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, chmodSync, existsSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 
-const SETTINGS = {
-  'gitflow.branch.master': 'main',
-  'gitflow.branch.develop': 'develop',
-  'gitflow.prefix.feature': 'feature/',
-  'gitflow.prefix.bugfix': 'bugfix/',
-  'gitflow.prefix.release': 'release/',
-  'gitflow.prefix.hotfix': 'hotfix/',
-  'gitflow.prefix.support': 'support/',
-  'gitflow.prefix.versiontag': 'prod/v',
-  'commit.template': '.gitmessage',
-};
+const COMMIT_TEMPLATE = '.gitmessage';
+const LOCK_FILES = ['commit-title.sh', 'branch-flow.sh', 'reference-transaction'];
 
 function git(args) {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -49,21 +38,37 @@ function readLocal(key) {
   }
 }
 
-/** Copia a trava para a pasta que o husky gera, assim ela vale também em branch antiga. */
-function installTitleLock() {
+/** Copia as travas para a pasta que o husky gera, assim elas valem também em branch antiga. */
+function installLocks() {
   const hooks = resolve(git(['rev-parse', '--show-toplevel']), readLocal('core.hooksPath'));
   const source = dirname(hooks);
   if (basename(hooks) !== '_' || !existsSync(join(source, 'reference-transaction'))) return;
-  for (const name of ['commit-title.sh', 'reference-transaction']) {
+  for (const name of LOCK_FILES) {
     copyFileSync(join(source, name), join(hooks, name));
     chmodSync(join(hooks, name), 0o755);
   }
 }
 
-if (isInsideRepository()) {
-  for (const [key, value] of Object.entries(SETTINGS)) {
-    if (readLocal(key) !== '') continue;
-    git(['config', '--local', key, value]);
+function hasGitFlowNext() {
+  try {
+    return git(['flow', 'version']).includes('git-flow-next');
+  } catch {
+    return false;
   }
-  installTitleLock();
+}
+
+function syncGitFlow() {
+  if (hasGitFlowNext()) {
+    git(['flow', 'config', 'sync']);
+    return;
+  }
+  console.warn(
+    'Falta o git-flow-next: sem ele não dá para criar branch. Instale (https://git-flow.sh) e rode "npm run prepare" na pasta template.',
+  );
+}
+
+if (isInsideRepository()) {
+  if (readLocal('commit.template') === '') git(['config', '--local', 'commit.template', COMMIT_TEMPLATE]);
+  installLocks();
+  syncGitFlow();
 }

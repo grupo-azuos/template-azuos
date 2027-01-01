@@ -68,10 +68,9 @@ Depois, diga à pessoa: a versão, o que entrou, e que o Komodo está publicando
 
 ## Hotfix
 
-Correção urgente que não pode esperar a develop: branch `hotfix/<nome>` a partir de `origin/main`,
-num worktree; corrige, confere, `git merge --no-ff` na main **e** na develop; depois
-`npm run release -- X.Y.(Z+1) --notes "…"` na develop normalmente. A tag continua nascendo só pelo
-script, com a develop e a main iguais na versão.
+Correção urgente: `git flow bugfix start <nome>`, corrige, confere, `git flow bugfix finish <nome>`
+na develop (skill `git-flow`) e depois `npm run release -- X.Y.(Z+1) --notes "…"`. Não existe branch
+`hotfix/`: a trava só aceita `feature/` e `bugfix/`. O que já está na develop vai junto na versão.
 
 ## O que a trava recusa (e não se contorna)
 

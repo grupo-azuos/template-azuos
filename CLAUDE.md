@@ -37,7 +37,7 @@ Este repositório tem dois modos de operação para o git e para o Claude:
   **Com o Modo Admin ativo, o Claude tem autonomia total e obedece aos comandos de git pedidos:**
   1. **Liberdade total no git**:
      - Pode alternar, commitar, mesclar e fazer push diretamente na branch `main`.
-     - Pode commitar direto na `develop` ou criar releases/hotfixes conforme o Git-Flow.
+     - Pode commitar direto na `develop` ou lançar versão (`release-standard`).
      - Pode realizar qualquer operação avançada (`git merge`, `git rebase`, `git cherry-pick`,
        `git tag`). Versão nova e tag seguem a skill `release-standard` (`npm run release`): a tag
        é sempre `prod/vX.Y.Z`, criada pelo script, e o pre-push recusa outra.
@@ -60,13 +60,14 @@ Este repositório tem dois modos de operação para o git e para o Claude:
 Siga a skill **`git-flow`** sempre que não estiver em Modo Admin com instruções diretas:
 
 1. **Antes de editar qualquer arquivo**, a mudança ganha uma branch `feature/<nome>` (ou
-   `bugfix/<nome>`) criada **a partir da `develop`**.
+   `bugfix/<nome>`) criada **a partir da `develop`**, sempre por `git flow feature start <nome>` (ou
+   `git flow bugfix start <nome>`). Nem o Modo Admin cria branch pelo git puro: o hook recusa.
 2. O trabalho é commitado **nessa branch** (`git-commit`).
 3. No fim: trazer a `develop` para a branch (`git merge develop -m "[merge](…): …"` — todo
    merge leva mensagem no formato, o texto automático do git é recusado), rodar `verify`, subir
    o sistema e mostrar à pessoa **como conferir**.
 4. Perguntar: **"Está funcionando do jeito que você queria?"** e **esperar**.
-5. **Só com um OK explícito**: `git merge --no-ff -m "[merge](<escopo>): <o que passou a
+5. **Só com um OK explícito**: `git flow feature finish <nome> --no-ff -M "[merge](<escopo>): <o que passou a
 existir>"` da branch na `develop` e enviar a develop.
 6. **A `main` é de quem administra** — no Modo Padrão, nem checkout, nem commit, nem merge, nem
    push (o hook `branch-guard.sh` recusa). Release e hotfix também. Em Modo Admin, a `main` é
