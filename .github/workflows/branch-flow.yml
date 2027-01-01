@@ -1,0 +1,55 @@
+name: Branch Flow
+# A trava de branch provada com o git-flow-next de verdade em cada sistema que o time usa.
+on:
+  push:
+    branches: [main, develop, 'feature/**', 'bugfix/**', 'release/**', 'hotfix/**']
+    paths: &paths
+      - .gitflow
+      - template/.husky/**
+      - .github/scripts/branch-flow-check.sh
+      - .github/workflows/branch-flow.yml
+  pull_request:
+    paths: *paths
+permissions:
+  contents: read
+env:
+  FLOW_VERSION: v2.1.0
+jobs:
+  trava:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            package: linux-amd64.tar.gz
+            sha256: e335b5818f2b2f820c17844c194030d0db78f3cdfa9bb999fcb9ce092ba9ecd2
+          - os: macos-latest
+            package: darwin-arm64.tar.gz
+            sha256: 50267d0a64e9e86aef5e936fc39a84eb3e135f841b433d5e2aac713afad8b7f3
+          - os: windows-latest
+            package: windows-amd64.zip
+            sha256: 9bfbc2746ea647fe664e0a5be375f7d7e144412d5031064f60efb1f8fbe1b656
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar o git-flow-next
+        env:
+          PACKAGE: ${{ matrix.package }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          mkdir -p flow && cd flow
+          file="git-flow-next-$FLOW_VERSION-$PACKAGE"
+          curl -fsSLO "https://github.com/gittower/git-flow-next/releases/download/$FLOW_VERSION/$file"
+          if command -v sha256sum >/dev/null; then echo "$SHA256 *$file" | sha256sum -c -; else echo "$SHA256  $file" | shasum -a 256 -c -; fi
+          case "$file" in *.zip) unzip -q "$file" ;; *) tar xzf "$file" ;; esac
+          mkdir bin
+          binary=$(find . -type f -name 'git-flow*' ! -name "$file" | head -n 1)
+          case "$binary" in *.exe) target=git-flow.exe ;; *) target=git-flow ;; esac
+          mv "$binary" "bin/$target" && chmod +x "bin/$target"
+          pwd -W >/dev/null 2>&1 && echo "$(pwd -W)/bin" >> "$GITHUB_PATH" || echo "$PWD/bin" >> "$GITHUB_PATH"
+      - name: Provar a trava
+        run: git flow version && sh .github/scripts/branch-flow-check.sh
