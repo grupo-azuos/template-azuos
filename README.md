@@ -264,12 +264,14 @@ estão na [seção 13 do CONTRIBUTING](CONTRIBUTING.md#13-versões--só-o-que-ai
 
 ## Fluxo de trabalho
 
-Toda branch nasce pelo [git-flow-next](https://git-flow.sh), como `feature/` ou `bugfix/`:
+Toda branch nasce pelo [git-flow-next](https://git-flow.sh), como `feature/`, `bugfix/`, `release/` ou `hotfix/`:
 
 ```bash
 cd template && npm install                                                 # uma vez por clone: liga as travas
 git flow feature start <nome>                                              # ou: git flow bugfix start <nome>
 git flow feature finish <nome> --no-ff -M "[merge](escopo): O que passou a existir"   # junta na develop
+git flow hotfix start <versão>                                              # correção urgente: sai da main (release sai da develop)
+git flow hotfix finish <versão> --no-ff -M "[tipo](escopo): Integra ..." --update-message "[merge](escopo): Traz a main para a develop"
 ```
 
 O git recusa, mesmo com `--no-verify`, branch criada de outro jeito ou com outro nome: ela não

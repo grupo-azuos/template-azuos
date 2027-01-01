@@ -121,9 +121,9 @@ test('plain git cannot create a branch, whatever the command', () => {
 });
 
 // triste
-test('a name outside feature/ or bugfix/ is refused even from git-flow-next', () => {
+test('a name outside the git-flow types is refused even from git-flow-next', () => {
   const { git, start } = project();
-  for (const name of ['feat/x', 'hotfix/x', 'feature/Bad_Name', 'loose'])
+  for (const name of ['feat/x', 'fix/x', 'feature/Bad_Name', 'loose'])
     refused(start(name), /nome de branch fora do padrão/);
   assert.equal(git('branch', '--list').stdout.trim().split('\n').length, 3);
 });
@@ -172,7 +172,7 @@ test('deleting a branch and the PR name check keep working', () => {
   rawBranch(repo, 'feat/old');
   ok(repo.git('branch', '-D', 'feat/old'));
   const name = (branch) => spawnSync('sh', [join(husky, 'branch-flow.sh'), 'name', branch]).status;
-  assert.equal(name('feature/platform/good'), 0);
+  for (const good of ['feature/platform/good', 'bugfix/good', 'release/1.2.0', 'hotfix/1.2.1']) assert.equal(name(good), 0);
   assert.equal(name('develop'), 0);
   assert.equal(name('feat/old'), 1);
 });

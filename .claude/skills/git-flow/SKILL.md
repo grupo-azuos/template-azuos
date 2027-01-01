@@ -8,7 +8,8 @@ description: A REGRA DE TRABALHO COM GIT, obrigatória em toda mudança de códi
 Esta skill é **regra**, não sugestão. Ela vale para toda mudança de código, pequena ou grande.
 A pessoa é leiga: **você conduz o git inteiro**, e fala com ela sobre o sistema, não sobre git.
 
-Toda branch nasce pelo [git-flow-next](https://git-flow.sh), como `feature/` ou `bugfix/`. O git
+Toda branch nasce pelo [git-flow-next](https://git-flow.sh), como `feature/` ou `bugfix/` (`release/` e
+`hotfix/` são de quem administra). O git
 recusa, mesmo com `--no-verify`, branch criada por `git switch -c`, `git checkout -b` ou
 `git branch`, e também o commit, o merge e o envio dela.
 
